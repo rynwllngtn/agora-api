@@ -1,9 +1,6 @@
 package dev.rynwllngtn.bank.operation.deposit.api.http;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.ObjectMapper;
 import dev.rynwllngtn.bank.operation.deposit.application.dto.DepositRequestDto;
 import dev.rynwllngtn.bank.operation.deposit.application.dto.DepositResponseDto;
 import dev.rynwllngtn.bank.operation.deposit.application.usecase.DepositUseCase;
@@ -22,8 +19,7 @@ import static org.mockito.Mockito.when;
 @WebMvcTest(DepositController.class)
 class DepositControllerTest {
 
-    private final ObjectMapper objectMapper =
-            new ObjectMapper().registerModule(new JavaTimeModule()).disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Autowired
     private MockMvcTester mockMvcTester;
@@ -32,7 +28,7 @@ class DepositControllerTest {
     private DepositUseCase depositUseCase;
 
     @Test
-    void shouldReturnOkForValidDeposit() throws JsonProcessingException {
+    void shouldReturnOkForValidDeposit() {
         DepositRequestDto requestDto = DepositBuilder.Request.valid().build();
         DepositResponseDto responseDto = DepositBuilder.Response.valid().build();
 

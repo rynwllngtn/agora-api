@@ -1,9 +1,6 @@
 package dev.rynwllngtn.bank.operation.withdraw.api.http;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.ObjectMapper;
 import dev.rynwllngtn.bank.operation.withdraw.application.dto.WithdrawRequestDto;
 import dev.rynwllngtn.bank.operation.withdraw.application.dto.WithdrawResponseDto;
 import dev.rynwllngtn.bank.operation.withdraw.application.usecase.WithdrawUseCase;
@@ -22,8 +19,7 @@ import static org.mockito.Mockito.when;
 @WebMvcTest(WithdrawController.class)
 class WithdrawControllerTest {
 
-    private final ObjectMapper objectMapper =
-            new ObjectMapper().registerModule(new JavaTimeModule()).disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Autowired
     private MockMvcTester mockMvcTester;
@@ -32,7 +28,7 @@ class WithdrawControllerTest {
     private WithdrawUseCase withdrawUseCase;
 
     @Test
-    void shouldReturnOkForValidWithdraw() throws JsonProcessingException {
+    void shouldReturnOkForValidWithdraw() {
         WithdrawRequestDto requestDto = WithdrawBuilder.Request.valid().build();
         WithdrawResponseDto responseDto = WithdrawBuilder.Response.valid().build();
 

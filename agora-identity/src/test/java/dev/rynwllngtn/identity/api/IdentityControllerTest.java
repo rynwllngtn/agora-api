@@ -1,7 +1,6 @@
 package dev.rynwllngtn.identity.api;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.rynwllngtn.identity.application.dto.IdentityCreateRequestDto;
 import dev.rynwllngtn.identity.application.dto.IdentityResponseDto;
 import dev.rynwllngtn.identity.application.dto.IdentityUpdateEmailRequestDto;
@@ -44,7 +43,7 @@ class IdentityControllerTest {
     class FindByIdTests {
 
         @Test
-        void shouldReturn200AndIdentityResponseDto() throws JsonProcessingException {
+        void shouldReturn200AndIdentityResponseDto() {
             UUID id = UUID.randomUUID();
             IdentityResponseDto mockResponseDto = IdentityBuilder.Response.valid().withId(id).build();
 
