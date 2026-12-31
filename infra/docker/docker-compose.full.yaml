@@ -1,4 +1,4 @@
-name: agora-ecosystem
+name: agora-api
 
 include:
   - docker-compose.system.yaml
