@@ -22,9 +22,9 @@ services:
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: admin
-      POSTGRES_DB: agora-ecosystem-db
+      POSTGRES_DB: agora-api-db
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U admin -d agora-ecosystem-db" ]
+      test: [ "CMD-SHELL", "pg_isready -U admin -d agora-api-db" ]
       retries: 5
       start_period: 30s
       interval: 10s

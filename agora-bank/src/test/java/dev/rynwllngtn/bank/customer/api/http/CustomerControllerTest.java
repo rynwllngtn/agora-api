@@ -1,7 +1,6 @@
 package dev.rynwllngtn.bank.customer.api.http;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.rynwllngtn.bank.customer.application.dto.CustomerResponseDto;
 import dev.rynwllngtn.bank.shared.application.exception.ResourceNotFoundException;
 import dev.rynwllngtn.bank.customer.application.service.CustomerService;
@@ -35,7 +34,7 @@ class CustomerControllerTest {
     class FindByIdTests {
 
         @Test
-        void shouldReturn200AndIdentityResponseDto() throws JsonProcessingException {
+        void shouldReturn200AndIdentityResponseDto() {
             UUID id = UUID.randomUUID();
             CustomerResponseDto mockResponseDto = CustomerBuilder.Response.valid().withId(id).build();
 
@@ -67,7 +66,7 @@ class CustomerControllerTest {
     class RegistrationTests {
 
         @Test
-        void shouldReturn200AndIdentityResponseDto() throws JsonProcessingException {
+        void shouldReturn200AndIdentityResponseDto() {
             UUID id = UUID.randomUUID();
             CustomerResponseDto mockResponseDto = CustomerBuilder.Response.valid().withId(id).build();
 

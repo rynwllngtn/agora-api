@@ -6,7 +6,7 @@
 
     <parent>
         <groupId>dev.rynwllngtn</groupId>
-        <artifactId>agora-ecosystem</artifactId>
+        <artifactId>agora-api</artifactId>
         <version>0.0.1</version>
     </parent>
 
@@ -27,7 +27,7 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-amqp</artifactId>
+            <artifactId>spring-boot-starter-rabbitmq</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

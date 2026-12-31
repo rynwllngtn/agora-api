@@ -1,7 +1,6 @@
 package dev.rynwllngtn.bank.account.api.http;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.rynwllngtn.bank.account.application.dto.AccountResponseDto;
 import dev.rynwllngtn.bank.account.application.service.AccountService;
 import dev.rynwllngtn.bank.account.builder.AccountBuilder;
@@ -35,7 +34,7 @@ class AccountControllerTest {
     class FindByIdTests {
 
         @Test
-        void shouldReturn200AndAccountResponseDto() throws JsonProcessingException {
+        void shouldReturn200AndAccountResponseDto() {
             UUID id = UUID.randomUUID();
             AccountResponseDto mockResponseDto = AccountBuilder.Response.valid().withId(id).build();
 

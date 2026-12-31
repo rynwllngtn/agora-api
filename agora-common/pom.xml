@@ -6,7 +6,7 @@
 
     <parent>
         <groupId>dev.rynwllngtn</groupId>
-        <artifactId>agora-ecosystem</artifactId>
+        <artifactId>agora-api</artifactId>
         <version>0.0.1</version>
     </parent>
 
