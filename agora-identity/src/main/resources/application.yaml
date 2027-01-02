@@ -23,3 +23,10 @@ spring:
     enabled: true
     default-schema: identity
     create-schemas: true
+
+jwt:
+  issuer: ${JWT_ISSUER:agora-identity}
+  key:
+    public: ${RSA_PUBLIC:classpath:certs/public.pem}
+    private: ${RSA_PRIVATE:classpath:certs/private.pem}
+    id: ${JWT_KEY_ID:agora-key-1}
