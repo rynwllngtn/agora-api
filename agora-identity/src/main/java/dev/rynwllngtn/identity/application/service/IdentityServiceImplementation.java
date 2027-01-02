@@ -14,6 +14,7 @@ import dev.rynwllngtn.identity.application.producer.IdentityEventProducer;
 import dev.rynwllngtn.identity.domain.Identity;
 import dev.rynwllngtn.identity.domain.IdentityRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,8 @@ public class IdentityServiceImplementation implements IdentityService {
     private final IdentityRepository identityRepository;
     private final IdentityMapper identityMapper;
     private final IdentityEventProducer identityEventProducer;
+
+    private final PasswordEncoder passwordEncoder;
 
     private Identity findByIdOrThrow(UUID id) {
         Optional<Identity> optionalIdentity = identityRepository.findById(id);
@@ -43,6 +46,13 @@ public class IdentityServiceImplementation implements IdentityService {
     }
 
     @Override
+    public Identity findByCpf(String cpf) {
+        return identityRepository.findByCpf(cpf).orElseThrow(
+                () -> new ResourceNotFoundException("Identity não encontrada!")
+        );
+    }
+
+    @Override
     @Transactional
     public IdentityResponseDto create(IdentityCreateRequestDto createRequestDto) {
         if (identityRepository.existsByCpf(createRequestDto.cpf())) {
@@ -51,13 +61,14 @@ public class IdentityServiceImplementation implements IdentityService {
         if (identityRepository.existsByEmail(createRequestDto.email())) {
             throw new DuplicateResourceException("Esse email já está em uso!");
         }
-        Identity identity = identityMapper.toEntity(createRequestDto);
+        String encodedPassword = passwordEncoder.encode(createRequestDto.password());
+        Identity identity = identityMapper.toEntity(createRequestDto, encodedPassword);
         identity = identityRepository.save(identity);
         identityEventProducer.identityCreated(
                 new IdentityCreatedEvent(identity.getId(),
-                                         identity.getCpf(),
-                                         identity.getEmail(),
-                                         identity.getCreatedAt())
+                        identity.getCpf(),
+                        identity.getEmail(),
+                        identity.getCreatedAt())
         );
         return identityMapper.toResponseDto(identity);
     }
@@ -69,10 +80,11 @@ public class IdentityServiceImplementation implements IdentityService {
             throw new WrongPasswordException("As senhas não conferem!");
         }
         Identity identity = findByIdOrThrow(id);
-        if (!identity.getPassword().equals(updateRequestDto.oldPassword())) {
+        if (!passwordEncoder.matches(updateRequestDto.oldPassword(), identity.getPassword())) {
             throw new WrongPasswordException("A senha não confere com a atual!");
         }
-        identity.changePassword(updateRequestDto.newPassword());
+        String encodedPassword = passwordEncoder.encode(updateRequestDto.newPassword());
+        identity.changePassword(encodedPassword);
         identity = identityRepository.save(identity);
         return identityMapper.toResponseDto(identity);
     }
@@ -84,15 +96,15 @@ public class IdentityServiceImplementation implements IdentityService {
             throw new DuplicateResourceException("Esse email já está em uso!");
         }
         Identity identity = findByIdOrThrow(id);
-        if (!identity.getPassword().equals(updateRequestDto.password())) {
+        if (!passwordEncoder.matches(updateRequestDto.password(), identity.getPassword())) {
             throw new WrongPasswordException("A senha não confere com a atual!");
         }
         identity.changeEmail(updateRequestDto.newEmail());
         identity = identityRepository.save(identity);
         identityEventProducer.emailUpdated(
                 new IdentityEmailUpdatedEvent(identity.getId(),
-                                              identity.getEmail(),
-                                              identity.getUpdatedAt())
+                        identity.getEmail(),
+                        identity.getUpdatedAt())
         );
         return identityMapper.toResponseDto(identity);
     }

@@ -14,10 +14,10 @@ public class IdentityMapper {
                                        identity.getStatus());
     }
 
-    public Identity toEntity(IdentityCreateRequestDto createRequestDto) {
+    public Identity toEntity(IdentityCreateRequestDto createRequestDto, String encodedPassword) {
         return new Identity(createRequestDto.cpf(),
                             createRequestDto.email(),
-                            createRequestDto.password());
+                            encodedPassword);
     }
 
 }

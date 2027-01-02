@@ -17,9 +17,11 @@ public class IdentityBuilder {
     public static String defaultCpf = "94763691082";
     public static String defaultEmail = "test@email.com";
     public static String defaultPassword = "password";
+    public static String defaultEncodedPassword = "encodedPassword";
 
     public static String updateEmail = "testNew@email.com";
     public static String updatePassword = "newPassword";
+    public static String updateEncodedPassword = "encodedNewPassword";
 
     public static String wrongCpf = "01234567890";
     public static String wrongEmail = "testWrong@email.com";
@@ -38,7 +40,7 @@ public class IdentityBuilder {
 
         private String cpf = defaultCpf;
         private String email = defaultEmail;
-        private String password = defaultPassword;
+        private String password = defaultEncodedPassword;
 
         private Entity() {
         }
@@ -58,7 +60,11 @@ public class IdentityBuilder {
         }
 
         public static Entity fromCreateRequest(IdentityCreateRequestDto createRequestDto) {
-            return new Entity(createRequestDto.cpf(), createRequestDto.email(), createRequestDto.password());
+            return new Entity(createRequestDto.cpf(), createRequestDto.email(), defaultEncodedPassword);
+        }
+
+        public static Entity fromCreateRequest(IdentityCreateRequestDto createRequestDto, String encodedPassword) {
+            return new Entity(createRequestDto.cpf(), createRequestDto.email(), encodedPassword);
         }
 
     }
