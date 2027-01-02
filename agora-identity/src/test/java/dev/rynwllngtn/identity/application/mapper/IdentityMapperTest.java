@@ -30,12 +30,13 @@ class IdentityMapperTest {
     @Test
     void shouldMapIdentityCreateRequestDtoToIdentity() {
         IdentityCreateRequestDto createRequestDto = IdentityBuilder.CreateRequest.valid().build();
+        String encodedPassword = IdentityBuilder.defaultEncodedPassword;
 
-        Identity identity = identityMapper.toEntity(createRequestDto);
+        Identity identity = identityMapper.toEntity(createRequestDto, encodedPassword);
 
         assertNotNull(identity);
         assertEquals(createRequestDto.cpf(), identity.getCpf());
-        assertEquals(createRequestDto.password(), identity.getPassword());
+        assertEquals(encodedPassword, identity.getPassword());
         assertEquals(createRequestDto.email(), identity.getEmail());
     }
 

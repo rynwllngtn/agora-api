@@ -23,6 +23,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -41,6 +42,9 @@ public class IdentityServiceImplementationTest {
 
     @Mock
     private IdentityEventProducer identityEventProducer;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
 
     @InjectMocks
     private IdentityServiceImplementation identityService;
@@ -90,11 +94,13 @@ public class IdentityServiceImplementationTest {
         @Test
         void shouldCreateIdentityAndSave() {
             IdentityCreateRequestDto mockCreateRequestDto = IdentityBuilder.CreateRequest.valid().build();
-            Identity mockIdentity = IdentityBuilder.Entity.fromCreateRequest(mockCreateRequestDto).build();
+            String encodedPassword = IdentityBuilder.defaultEncodedPassword;
+            Identity mockIdentity = IdentityBuilder.Entity.fromCreateRequest(mockCreateRequestDto, encodedPassword).build();
             IdentityResponseDto mockResponseDto = IdentityBuilder.Response.fromEntity(mockIdentity);
 
+            when(passwordEncoder.encode(mockCreateRequestDto.password())).thenReturn(encodedPassword);
             when(identityRepository.save(mockIdentity)).thenReturn(mockIdentity);
-            when(identityMapper.toEntity(mockCreateRequestDto)).thenReturn(mockIdentity);
+            when(identityMapper.toEntity(mockCreateRequestDto, encodedPassword)).thenReturn(mockIdentity);
             when(identityMapper.toResponseDto(mockIdentity)).thenReturn(mockResponseDto);
 
             IdentityResponseDto result = identityService.create(mockCreateRequestDto);
@@ -104,8 +110,9 @@ public class IdentityServiceImplementationTest {
             assertEquals(mockResponseDto.email(), result.email());
             assertEquals(mockResponseDto.status(), result.status());
 
+            verify(passwordEncoder).encode(mockCreateRequestDto.password());
             verify(identityRepository).save(mockIdentity);
-            verify(identityMapper).toEntity(mockCreateRequestDto);
+            verify(identityMapper).toEntity(mockCreateRequestDto, encodedPassword);
             verify(identityMapper).toResponseDto(mockIdentity);
 
             ArgumentCaptor<IdentityCreatedEvent> eventCaptor = ArgumentCaptor.forClass(IdentityCreatedEvent.class);
@@ -157,6 +164,7 @@ public class IdentityServiceImplementationTest {
 
             when(identityRepository.findById(id)).thenReturn(Optional.of(mockIdentity));
             when(identityRepository.existsByEmail(mockUpdateRequestDto.newEmail())).thenReturn(false);
+            when(passwordEncoder.matches(mockUpdateRequestDto.password(), mockIdentity.getPassword())).thenReturn(true);
             when(identityRepository.save(any(Identity.class))).thenReturn(mockIdentity);
 
             identityService.changeEmail(id, mockUpdateRequestDto);
@@ -165,6 +173,7 @@ public class IdentityServiceImplementationTest {
 
             verify(identityRepository).findById(id);
             verify(identityRepository).existsByEmail(mockUpdateRequestDto.newEmail());
+            verify(passwordEncoder).matches(mockUpdateRequestDto.password(), mockIdentity.getPassword());
             verify(identityRepository).save(mockIdentity);
 
             ArgumentCaptor<IdentityEmailUpdatedEvent> eventCaptor = ArgumentCaptor.forClass(IdentityEmailUpdatedEvent.class);
@@ -196,11 +205,13 @@ public class IdentityServiceImplementationTest {
             UUID id = mockIdentity.getId();
 
             when(identityRepository.findById(id)).thenReturn(Optional.of(mockIdentity));
+            when(passwordEncoder.matches(mockUpdateRequestDto.password(), mockIdentity.getPassword())).thenReturn(false);
 
             assertThrows(WrongPasswordException.class,
                     () -> identityService.changeEmail(id, mockUpdateRequestDto)
             );
 
+            verify(passwordEncoder).matches(mockUpdateRequestDto.password(), mockIdentity.getPassword());
             verify(identityRepository, never()).save(any(Identity.class));
             verify(identityEventProducer, never()).emailUpdated(any());
         }
@@ -216,15 +227,20 @@ public class IdentityServiceImplementationTest {
             Identity mockIdentity = IdentityBuilder.Entity.valid().build();
             IdentityUpdatePasswordRequestDto mockUpdateRequestDto = IdentityBuilder.UpdatePasswordRequest.valid().build();
             UUID id = mockIdentity.getId();
+            String oldEncodedPassword = mockIdentity.getPassword();
 
             when(identityRepository.findById(id)).thenReturn(Optional.of(mockIdentity));
+            when(passwordEncoder.matches(mockUpdateRequestDto.oldPassword(), oldEncodedPassword)).thenReturn(true);
+            when(passwordEncoder.encode(mockUpdateRequestDto.newPassword())).thenReturn(IdentityBuilder.updateEncodedPassword);
             when(identityRepository.save(any(Identity.class))).thenReturn(mockIdentity);
 
             identityService.changePassword(id, mockUpdateRequestDto);
 
-            assertEquals(IdentityBuilder.updatePassword, mockIdentity.getPassword());
+            assertEquals(IdentityBuilder.updateEncodedPassword, mockIdentity.getPassword());
 
             verify(identityRepository).findById(id);
+            verify(passwordEncoder).matches(mockUpdateRequestDto.oldPassword(), oldEncodedPassword);
+            verify(passwordEncoder).encode(mockUpdateRequestDto.newPassword());
             verify(identityRepository).save(mockIdentity);
         }
 
@@ -235,11 +251,14 @@ public class IdentityServiceImplementationTest {
             UUID id = mockIdentity.getId();
 
             when(identityRepository.findById(id)).thenReturn(Optional.of(mockIdentity));
+            when(passwordEncoder.matches(mockUpdateRequestDto.oldPassword(), mockIdentity.getPassword())).thenReturn(false);
 
             assertThrows(WrongPasswordException.class, () -> {
                 identityService.changePassword(id, mockUpdateRequestDto);
             });
 
+            verify(passwordEncoder).matches(mockUpdateRequestDto.oldPassword(), mockIdentity.getPassword());
+            verify(passwordEncoder, never()).encode(any());
             verify(identityRepository, never()).save(any(Identity.class));
         }
 
