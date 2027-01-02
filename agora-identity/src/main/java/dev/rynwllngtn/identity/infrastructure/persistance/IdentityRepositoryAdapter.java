@@ -20,6 +20,11 @@ public class IdentityRepositoryAdapter implements IdentityRepository {
     }
 
     @Override
+    public Optional<Identity> findByCpf(String cpf) {
+        return identityRepository.findByCpf(cpf);
+    }
+
+    @Override
     public boolean existsByCpf(String cpf) {
         return identityRepository.existsByCpf(cpf);
     }

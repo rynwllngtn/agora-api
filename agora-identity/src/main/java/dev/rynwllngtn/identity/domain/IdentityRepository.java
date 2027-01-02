@@ -6,6 +6,7 @@ import java.util.UUID;
 public interface IdentityRepository {
 
     Optional<Identity> findById(UUID id);
+    Optional<Identity> findByCpf(String cpf);
 
     boolean existsByCpf(String cpf);
     boolean existsByEmail(String email);
